@@ -1,0 +1,8 @@
+# 빌드 결과물은 올리지 않는다
+bin/
+obj/
+.vs/
+artifacts/
+dist/
+*.user
+ScreenCaster/ffmpeg/

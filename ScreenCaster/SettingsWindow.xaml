@@ -1,0 +1,148 @@
+<Window x:Class="ScreenCaster.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScreenCaster 설정" Width="500" Height="680"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="#F7F4FF" FontFamily="Segoe UI"
+        ShowInTaskbar="False">
+    <Window.Resources>
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E4E1EE"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Margin" Value="0,0,0,9"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="Background" Value="#FAFAFC"/>
+            <Setter Property="BorderBrush" Value="#DCE1EA"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#303849"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="SettingsButton" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Background="#5B4FE8" Padding="20,15">
+            <StackPanel>
+                <TextBlock Text="고급 설정" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Text="녹화 품질과 편의 기능을 설정합니다" Foreground="#DCD9FF" FontSize="11" Margin="0,3,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="16,13,16,4">
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel>
+                    <TextBlock Text="영상" FontSize="14" FontWeight="SemiBold" Foreground="#29233B"/>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,7,0">
+                            <TextBlock Text="화질" FontSize="11" Foreground="#70798C" Margin="1,0,0,4"/>
+                            <ComboBox x:Name="ResolutionCombo">
+                                <ComboBoxItem Content="원본"/><ComboBoxItem Content="1080p"/><ComboBoxItem Content="720p"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="3,0,4,0">
+                            <TextBlock Text="프레임" FontSize="11" Foreground="#70798C" Margin="1,0,0,4"/>
+                            <ComboBox x:Name="FrameRateCombo">
+                                <ComboBoxItem Content="30fps"/><ComboBoxItem Content="60fps"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="7,0,0,0">
+                            <TextBlock Text="품질" FontSize="11" Foreground="#70798C" Margin="1,0,0,4"/>
+                            <ComboBox x:Name="QualityCombo">
+                                <ComboBoxItem Content="용량 절약"/><ComboBoxItem Content="표준"/><ComboBoxItem Content="고화질"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel>
+                    <TextBlock Text="오디오" FontSize="14" FontWeight="SemiBold" Foreground="#29233B"/>
+                    <Grid Margin="0,9,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <CheckBox x:Name="SystemAudioCheck" Content="시스템 소리 포함"
+                                  Checked="SystemAudioCheck_Changed" Unchecked="SystemAudioCheck_Changed"/>
+                        <ComboBox x:Name="SystemAudioDeviceCombo" Grid.Column="1"/>
+                    </Grid>
+                    <CheckBox x:Name="NoiseSuppressionCheck" Content="마이크 잡음 제거 사용" Margin="0,10,0,0"/>
+                    <TextBlock x:Name="SystemAudioHint" Text="스테레오 믹스 또는 What U Hear 장치를 선택하세요"
+                               Foreground="#7A8495" FontSize="10.5" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="웹캠 모양" FontSize="14" FontWeight="SemiBold" Foreground="#29233B"/>
+                        <TextBlock Text="녹화 화면에 표시되는 웹캠 형태" Foreground="#7A8495" FontSize="10.5" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <ComboBox x:Name="WebcamShapeCombo" Grid.Column="1" VerticalAlignment="Center">
+                        <ComboBoxItem Content="사각형"/><ComboBoxItem Content="원형"/>
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel>
+                    <TextBlock Text="편의 기능" FontSize="14" FontWeight="SemiBold" Foreground="#29233B"/>
+                    <Grid Margin="0,9,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <CheckBox x:Name="ClipboardCheck" Content="캡처 후 클립보드 복사"/>
+                        <CheckBox x:Name="MinimizeOnStartCheck" Grid.Column="1" Content="녹화 시작 시 최소화"/>
+                    </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="시작 카운트다운" FontSize="12" Foreground="#303849" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="CountdownCombo" Grid.Column="1">
+                            <ComboBoxItem Content="즉시 시작"/><ComboBoxItem Content="3초"/><ComboBoxItem Content="5초"/>
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}" Margin="0">
+                <StackPanel>
+                    <TextBlock Text="녹화 파일 이름" FontSize="14" FontWeight="SemiBold" Foreground="#29233B"/>
+                    <TextBox x:Name="FileNamePatternBox" Height="32" Margin="0,8,0,0" Padding="8,5"
+                             BorderBrush="#DCE1EA" Background="#FAFAFC" TextChanged="FileNamePatternBox_TextChanged"/>
+                    <TextBlock Text="사용 가능: {date}, {time}   예: lecture_{date}_{time}" Foreground="#7A8495" FontSize="10.5" Margin="0,5,0,0"/>
+                    <TextBlock x:Name="FileNamePreviewText" Foreground="#6D28D9" FontSize="10.5" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Border Grid.Row="2" Background="White" BorderBrush="#E4E1EE" BorderThickness="0,1,0,0" Padding="16,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="취소" Width="80" Margin="0,0,8,0" Click="CancelButton_Click"
+                        Style="{StaticResource SettingsButton}" Background="White" BorderBrush="#D7DCE6"/>
+                <Button Content="저장" Width="88" Click="SaveButton_Click"
+                        Style="{StaticResource SettingsButton}" Background="#635BFF" Foreground="White" BorderBrush="#5148E5"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

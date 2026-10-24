@@ -1,0 +1,28 @@
+ScreenCaster Third-Party Notices
+================================
+
+ScreenCaster uses FFmpeg as a separate executable process for screen, webcam,
+and audio capture and MP4 encoding.
+
+FFmpeg build
+------------
+Name: FFmpeg
+Version: 8.1.1 essentials build for Windows
+Distributor: Gyan Doshi (https://www.gyan.dev/ffmpeg/builds/)
+Copyright: FFmpeg developers and contributors
+License: GNU General Public License version 3 (GPL-3.0)
+Exact FFmpeg source revision: https://github.com/FFmpeg/FFmpeg/commit/239f2c733d
+FFmpeg project: https://ffmpeg.org/
+
+The installed application includes the FFmpeg GPL license and the build
+provider's README, which contains the build configuration, enabled external
+libraries, and exact source revision.
+
+FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
+ScreenCaster and its publisher are not affiliated with the FFmpeg project.
+
+ScreenCaster publisher
+----------------------
+Publisher: 에드가씨에스트
+Contact: 010-8447-9973
+

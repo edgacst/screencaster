@@ -1,0 +1,672 @@
+<Window x:Class="ScreenCaster.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScreenCaster"
+        Width="470" Height="440"
+        MinWidth="450" MinHeight="410"
+        WindowStartupLocation="CenterScreen"
+        Background="#F7F4FF"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#635BFF"/>
+        <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#5148E5"/>
+        <SolidColorBrush x:Key="PinkBrush" Color="#EC4899"/>
+        <SolidColorBrush x:Key="OrangeBrush" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="MintBrush" Color="#10B981"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#171B26"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#70798C"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#E8EAF0"/>
+        <SolidColorBrush x:Key="InputBrush" Color="#FAFAFC"/>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E8EBF2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#182230" BlurRadius="12" ShadowDepth="2" Opacity="0.055"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="SectionDescriptionStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#3E4758"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="InputComboStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+            <Setter Property="BorderBrush" Value="#DCE1EA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="RoundedButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.42"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundedButtonStyle}">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#635BFF" Offset="0"/>
+                        <GradientStop Color="#A855F7" Offset="0.55"/>
+                        <GradientStop Color="#EC4899" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#8154EF"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundedButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D7DCE6"/>
+            <Setter Property="Foreground" Value="#394150"/>
+        </Style>
+
+        <Style x:Key="OrangeButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundedButtonStyle}">
+            <Setter Property="Background" Value="#FFF3DC"/>
+            <Setter Property="BorderBrush" Value="#FFD08A"/>
+            <Setter Property="Foreground" Value="#B56400"/>
+        </Style>
+
+        <Style x:Key="MintButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundedButtonStyle}">
+            <Setter Property="Background" Value="#EAFBF4"/>
+            <Setter Property="BorderBrush" Value="#AEE8D0"/>
+            <Setter Property="Foreground" Value="#087A59"/>
+        </Style>
+
+        <Style x:Key="StopButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundedButtonStyle}">
+            <Setter Property="Background" Value="#FFF0F3"/>
+            <Setter Property="BorderBrush" Value="#FFB8C5"/>
+            <Setter Property="Foreground" Value="#C92A4B"/>
+        </Style>
+
+        <Style x:Key="HeaderSettingsButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="52"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#20FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#38FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SettingsBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SettingsBorder" Property="Background" Value="#35FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="SettingsBorder" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AnnotationToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#B42368"/>
+            <Setter Property="Background" Value="#FFF3F9"/>
+            <Setter Property="BorderBrush" Value="#F8B8D5"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="ToggleBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#EC4899"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background" Value="#FCE7F3"/>
+                                <Setter Property="BorderBrush" Value="{StaticResource PinkBrush}"/>
+                                <Setter Property="Foreground" Value="#9D174D"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PauseToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#9A6700"/>
+            <Setter Property="Background" Value="#FFF8DD"/>
+            <Setter Property="BorderBrush" Value="#F5D66F"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="PauseBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PauseBorder" Property="BorderBrush" Value="#EAB308"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background" Value="#E0F2FE"/>
+                                <Setter Property="BorderBrush" Value="#7DD3FC"/>
+                                <Setter Property="Foreground" Value="#075985"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PauseBorder" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PauseBorder" Property="Opacity" Value="0.42"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CompactTabStyle" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#727A8C"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="1" CornerRadius="8" Padding="18,8" Margin="0,0,6,0">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#EEE9FF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="White"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#D6CBFF"/>
+                                <Setter Property="Foreground" Value="#6D28D9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SourceRadioStyle" TargetType="RadioButton">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Foreground" Value="#5A6475"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="RadioBorder"
+                                Background="#F8F9FC"
+                                BorderBrush="#DFE4ED"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="0,-1,0,1"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RadioBorder" Property="BorderBrush" Value="#AEB6F6"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="RadioBorder" Property="Background" Value="#F1E9FF"/>
+                                <Setter TargetName="RadioBorder" Property="BorderBrush" Value="#8B5CF6"/>
+                                <Setter Property="Foreground" Value="#6D28D9"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="RadioBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#303849"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Margin="14,12,14,8" CornerRadius="12">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#312E81" Offset="0"/>
+                    <GradientStop Color="#7C3AED" Offset="0.56"/>
+                    <GradientStop Color="#DB2777" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid Margin="14,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Width="36" Height="36" CornerRadius="9" ClipToBounds="True">
+                    <Image Source="Assets/ScreenCaster-icon.png" Stretch="UniformToFill"/>
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="ScreenCaster" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
+                    <TextBlock Text="화면 · 카메라 · 음성" Foreground="#D8D9FF" FontSize="10" Margin="0,1,0,0"/>
+                </StackPanel>
+
+                <Button x:Name="SettingsButton" Grid.Column="2" Content="⚙ 설정" Margin="0,0,6,0"
+                        Click="SettingsButton_Click" Style="{StaticResource HeaderSettingsButtonStyle}"/>
+
+                <Border x:Name="StatusBadge" Grid.Column="3" Background="#22FFFFFF" BorderBrush="#3AFFFFFF"
+                        BorderThickness="1" CornerRadius="14" Padding="9,5" VerticalAlignment="Center">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Ellipse x:Name="StatusIndicator" Width="7" Height="7" Fill="#7EF0B8" Margin="0,0,6,0"
+                                 VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="StatusText" Text="준비됨" Foreground="White"
+                                       FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatusDetailText" Foreground="#75460A" FontSize="9"
+                                       FontWeight="SemiBold" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TabControl Grid.Row="0" Margin="14,0,14,6" Background="Transparent"
+                        BorderThickness="0" Padding="0">
+            <TabItem Style="{StaticResource CompactTabStyle}" IsSelected="True"
+                     AutomationProperties.Name="화면">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Fill="#8B5CF6" Margin="0,0,6,0"/>
+                        <TextBlock Text="화면"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource CardStyle}" Margin="0,8,0,0" Padding="16,14,16,15"
+                        Background="#F8F6FF" BorderBrush="#DCD5FF">
+                    <StackPanel>
+                        <TextBlock Text="녹화 범위" Style="{StaticResource SectionTitleStyle}"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <RadioButton x:Name="FullScreenRadio" Content="주 화면" GroupName="CaptureSource"
+                                         IsChecked="True" Checked="CaptureSourceRadio_Changed"
+                                         Style="{StaticResource SourceRadioStyle}"/>
+                            <RadioButton x:Name="AllDisplaysRadio" Content="모든 화면" GroupName="CaptureSource"
+                                         Checked="CaptureSourceRadio_Changed"
+                                         Style="{StaticResource SourceRadioStyle}"/>
+                            <RadioButton x:Name="SpecificWindowRadio" Content="특정 창" GroupName="CaptureSource"
+                                         Checked="CaptureSourceRadio_Changed"
+                                         Style="{StaticResource SourceRadioStyle}"/>
+                            <RadioButton x:Name="RegionSelectRadio" Content="사용자 영역" GroupName="CaptureSource"
+                                         Checked="CaptureSourceRadio_Changed"
+                                         Style="{StaticResource SourceRadioStyle}"/>
+                        </WrapPanel>
+
+                        <TextBlock x:Name="CaptureHintText" Margin="2,6,0,0"
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"
+                                   TextTrimming="CharacterEllipsis"/>
+
+                        <Grid x:Name="WindowSelectPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="WindowCombo" Style="{StaticResource InputComboStyle}"/>
+                            <Button x:Name="RefreshWindowsButton" Grid.Column="1" Content="새로고침"
+                                    Margin="8,0,0,0" Click="RefreshWindowsButton_Click"
+                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                        </Grid>
+
+                        <Grid x:Name="RegionSelectPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="SelectRegionButton" Content="영역 선택"
+                                    Click="SelectRegionButton_Click" Style="{StaticResource SecondaryButtonStyle}"/>
+                            <TextBlock x:Name="RegionStatusText" Grid.Column="1" Text="선택된 영역이 없습니다"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"
+                                       VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Style="{StaticResource CompactTabStyle}" AutomationProperties.Name="저장">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Fill="#F59E0B" Margin="0,0,6,0"/>
+                        <TextBlock Text="저장"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource CardStyle}" Margin="0,8,0,0"
+                        Background="#FFF9EF" BorderBrush="#FFE0AA">
+                    <StackPanel>
+                        <TextBlock Text="녹화 MP4 파일" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBlock Text="이미지는 사진\ScreenCaster 폴더에 PNG로 자동 저장됩니다"
+                                   Style="{StaticResource SectionDescriptionStyle}"/>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Height="36" Background="{StaticResource InputBrush}" BorderBrush="#DCE1EA"
+                                    BorderThickness="1" CornerRadius="8">
+                                <TextBox x:Name="OutputPathBox" BorderThickness="0" Background="Transparent"
+                                         Foreground="{StaticResource TextPrimaryBrush}" FontSize="12"
+                                         Padding="10,0" VerticalContentAlignment="Center"/>
+                            </Border>
+                            <Button x:Name="BrowseButton" Grid.Column="1" Content="찾아보기"
+                                    Margin="8,0,0,0" Click="BrowseButton_Click"
+                                    Style="{StaticResource OrangeButtonStyle}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Style="{StaticResource CompactTabStyle}" AutomationProperties.Name="장치">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Fill="#10B981" Margin="0,0,6,0"/>
+                        <TextBlock Text="장치"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource CardStyle}" Margin="0,8,0,0" Padding="10"
+                        Background="#F1FCF7" BorderBrush="#BDEBD6">
+                      <StackPanel>
+                        <TextBlock Text="오디오 및 카메라" Style="{StaticResource SectionTitleStyle}"/>
+
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="94"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <CheckBox x:Name="IncludeAudioCheck" Content="마이크 포함"
+                                      Checked="IncludeAudioCheck_Changed" Unchecked="IncludeAudioCheck_Changed"/>
+                            <ComboBox x:Name="AudioDeviceCombo" Grid.Column="1" IsEnabled="False"
+                                      Height="32" Style="{StaticResource InputComboStyle}"/>
+                            <Button x:Name="RefreshDevicesButton" Grid.Column="2" Content="새로고침"
+                                    Height="32" Margin="8,0,0,0" Click="RefreshDevicesButton_Click"
+                                    Style="{StaticResource MintButtonStyle}"/>
+                        </Grid>
+
+                        <ProgressBar x:Name="MicLevelMeter" Height="4" Minimum="0" Maximum="100" Value="0"
+                                     Margin="94,5,0,5" Foreground="#10B981" Background="#D8F3E7"
+                                     BorderThickness="0" ToolTip="녹화 중 마이크 입력 음량"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="94"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <CheckBox x:Name="IncludeWebcamCheck" Content="웹캠 포함"
+                                      Checked="IncludeWebcamCheck_Changed" Unchecked="IncludeWebcamCheck_Changed"/>
+                            <ComboBox x:Name="WebcamDeviceCombo" Grid.Column="1" IsEnabled="False"
+                                      Height="32" Style="{StaticResource InputComboStyle}"/>
+                            <Button x:Name="RefreshWebcamButton" Grid.Column="2" Content="새로고침"
+                                    Height="32" Margin="8,0,0,0" IsEnabled="False" Click="RefreshWebcamButton_Click"
+                                    Style="{StaticResource MintButtonStyle}"/>
+                            <Button x:Name="WebcamSettingsButton" Grid.Column="3" Content="카메라 설정"
+                                    Height="32" Margin="6,0,0,0" IsEnabled="False" Click="WebcamSettingsButton_Click"
+                                    ToolTip="카메라 드라이버 설정(노출·밝기·저조도 보정)을 엽니다. 어두우면 카메라가 초당 장수를 스스로 낮추므로, 자동 노출/저조도 보정을 끄면 30fps에 가까워집니다."
+                                    Style="{StaticResource MintButtonStyle}"/>
+                        </Grid>
+
+                        <Border x:Name="WebcamOptionsPanel" Background="#E8FAF2" BorderBrush="#9DDFC4"
+                                BorderThickness="1" CornerRadius="9" Padding="5" Margin="0,5,0,0"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="112"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="위치" Style="{StaticResource FieldLabelStyle}" Margin="0,0,7,0"/>
+                                <ComboBox x:Name="WebcamCornerCombo" Grid.Column="1" SelectedIndex="0"
+                                          Height="32" Style="{StaticResource InputComboStyle}">
+                                    <ComboBoxItem Content="우측 하단"/>
+                                    <ComboBoxItem Content="좌측 하단"/>
+                                    <ComboBoxItem Content="우측 상단"/>
+                                    <ComboBoxItem Content="좌측 상단"/>
+                                </ComboBox>
+                                <TextBlock Grid.Column="2" Text="크기" Style="{StaticResource FieldLabelStyle}"
+                                           Margin="12,0,7,0"/>
+                                <ComboBox x:Name="WebcamSizeCombo" Grid.Column="3" SelectedIndex="1"
+                                          Height="32" Style="{StaticResource InputComboStyle}">
+                                    <ComboBoxItem Content="작게 (240×180)"/>
+                                    <ComboBoxItem Content="보통 (320×240)"/>
+                                    <ComboBoxItem Content="크게 (480×360)"/>
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                      </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Style="{StaticResource CompactTabStyle}" AutomationProperties.Name="정보">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Fill="#0EA5E9" Margin="0,0,6,0"/>
+                        <TextBlock Text="정보"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Style="{StaticResource CardStyle}" Margin="0,8,0,0"
+                        Background="#F0F9FF" BorderBrush="#BAE6FD">
+                    <StackPanel>
+                        <TextBlock Text="ScreenCaster" Foreground="#075985" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="화면 이미지와 영상, 웹캠, 음성을 간편하게 기록하는 캡처 도구"
+                                   Foreground="#49758A" FontSize="11" Margin="0,3,0,0"/>
+
+                        <Border Background="#E0F2FE" BorderBrush="#7DD3FC" BorderThickness="1"
+                                CornerRadius="9" Padding="12" Margin="0,14,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="버전" Foreground="#547488" FontSize="11"/>
+                                <TextBlock x:Name="AppVersionText" Grid.Column="1" Text="1.3.0" Foreground="#0C4A6E"
+                                           FontSize="11" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Row="1" Text="제작자" Foreground="#547488" FontSize="11" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="에드가씨에스트" Foreground="#0C4A6E"
+                                           FontSize="11" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="2" Text="문의" Foreground="#547488" FontSize="11" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="010-8447-9973" Foreground="#BE185D"
+                                           FontSize="12" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="3" Text="업데이트" Foreground="#547488" FontSize="11" Margin="0,10,0,0"
+                                           VerticalAlignment="Center"/>
+                                <Button x:Name="CheckUpdateButton" Grid.Row="3" Grid.Column="1" Content="업데이트 확인"
+                                        HorizontalAlignment="Left" Height="28" Padding="12,0" Margin="0,10,0,0"
+                                        Click="CheckUpdateButton_Click"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+            </TabControl>
+
+            <Border x:Name="VenysoundBanner" Grid.Row="1" Height="48" Margin="14,0,14,7"
+                    CornerRadius="11" Cursor="Hand" ToolTip="베니사운드 열기"
+                    MouseLeftButtonUp="VenysoundBanner_MouseLeftButtonUp">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#312E81" Offset="0"/>
+                        <GradientStop Color="#7C3AED" Offset="0.55"/>
+                        <GradientStop Color="#DB2777" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Effect>
+                    <DropShadowEffect Color="#4C1D95" BlurRadius="10" ShadowDepth="2" Opacity="0.18"/>
+                </Border.Effect>
+                <Grid Margin="10,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="30" Height="30" CornerRadius="9" Background="#26FFFFFF"
+                            BorderBrush="#38FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                        <TextBlock Text="♪" Foreground="White" FontSize="18" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel x:Name="VenysoundBannerText" Grid.Column="1" Margin="10,0,8,0"
+                                VerticalAlignment="Center">
+                        <TextBlock x:Name="VenysoundBannerLine1" Text="AI 음악 생성 사이트는"
+                                   Foreground="#E9E7FF" FontSize="9.5" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="VenysoundBannerLine2" Text="www.venysound.com"
+                                   Foreground="White" FontSize="11.5" FontWeight="Bold"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="2" Background="#26FFFFFF" CornerRadius="9"
+                            Padding="9,5" VerticalAlignment="Center">
+                        <TextBlock Text="열기  ›" Foreground="White" FontSize="9.5" FontWeight="SemiBold"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#FFFCFF" BorderBrush="#E7DDF7" BorderThickness="0,1,0,0">
+            <Grid Margin="14,9">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="CaptureImageButton" Content="이미지 캡처" Width="82" Height="40"
+                        HorizontalAlignment="Left" Click="CaptureImageButton_Click"
+                        ToolTip="F8 · 십자 커서로 드래그한 영역을 PNG 이미지로 저장합니다"
+                        Style="{StaticResource OrangeButtonStyle}"/>
+
+                <ToggleButton x:Name="OpenAnnotationButton" Grid.Column="1" Content="주석 도구" Width="80"
+                              Click="OpenAnnotationButton_Click" Style="{StaticResource AnnotationToggleStyle}"/>
+                <ToggleButton x:Name="PauseButton" Grid.Column="2" Content="일시정지" Width="72" Margin="4,0,0,0"
+                              IsEnabled="False" Click="PauseButton_Click" ToolTip="F10 · 녹화 일시정지 또는 계속"
+                              Style="{StaticResource PauseToggleStyle}"/>
+                <Button x:Name="StopButton" Grid.Column="3" Content="녹화 중지" Width="76" Height="40" Margin="4,0,0,0"
+                        IsEnabled="False" Click="StopButton_Click" ToolTip="F9 · 녹화 중지"
+                        Style="{StaticResource StopButtonStyle}"/>
+                <Button x:Name="StartButton" Grid.Column="4" Content="녹화 시작" Width="84" Height="40"
+                        Margin="4,0,0,0" Click="StartButton_Click" ToolTip="F9 · 3초 후 녹화 시작"
+                        Style="{StaticResource PrimaryButtonStyle}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

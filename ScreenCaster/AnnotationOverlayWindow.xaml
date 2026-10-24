@@ -1,0 +1,17 @@
+<Window x:Class="ScreenCaster.AnnotationOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <InkCanvas x:Name="DrawingCanvas"
+               Background="#01000000"
+               EditingMode="None"
+               StrokeCollected="DrawingCanvas_StrokeCollected"
+               PreviewMouseLeftButtonDown="DrawingCanvas_PreviewMouseLeftButtonDown"/>
+</Window>

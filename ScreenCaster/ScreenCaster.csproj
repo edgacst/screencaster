@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\ScreenCaster.ico</ApplicationIcon>
+    <AssemblyName>ScreenCaster</AssemblyName>
+    <RootNamespace>ScreenCaster</RootNamespace>
+    <Version>1.3.0</Version>
+    <AssemblyVersion>1.3.0.0</AssemblyVersion>
+    <FileVersion>1.3.0.0</FileVersion>
+    <Product>ScreenCaster</Product>
+    <Company>에드가씨에스트</Company>
+    <Authors>에드가씨에스트</Authors>
+    <Description>화면, 웹캠 및 마이크 녹화 프로그램 · 문의 010-8447-9973</Description>
+    <Copyright>Copyright © 2026 에드가씨에스트</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\ScreenCaster-icon.png" />
+    <Resource Include="Assets\ScreenCaster-icon.png" />
+  </ItemGroup>
+
+</Project>
