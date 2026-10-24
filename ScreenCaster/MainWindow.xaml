@@ -344,7 +344,7 @@
                 </Border>
 
                 <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="ScreenCaster" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="AppTitleText" Text="ScreenCaster" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
                     <TextBlock Text="화면 · 카메라 · 음성" Foreground="#D8D9FF" FontSize="10" Margin="0,1,0,0"/>
                 </StackPanel>
 

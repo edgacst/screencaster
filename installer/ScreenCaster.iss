@@ -1,7 +1,7 @@
 #define MyAppName "ScreenCaster"
 ; 버전은 build-installer.ps1이 ScreenCaster.csproj의 <Version>을 읽어 /DMyAppVersion=으로 넘겨 준다.
 #ifndef MyAppVersion
-  #define MyAppVersion "1.3.0"
+  #define MyAppVersion "1.3.1"
 #endif
 #define MyAppPublisher "에드가씨에스트"
 #define MyAppContact "010-8447-9973"

@@ -122,8 +122,14 @@ if ($Publish) {
     $tag = "v$version"
     $notes = if ([string]::IsNullOrWhiteSpace($ReleaseNotes)) { "ScreenCaster $version" } else { $ReleaseNotes }
 
-    & gh release view $tag --repo "edgacst/screencaster" *> $null
-    if ($LASTEXITCODE -eq 0) {
+    # 릴리스가 없으면 gh가 오류 메시지를 내므로, 이 확인 동안만 오류로 멈추지 않게 한다.
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    & gh release view $tag --repo "edgacst/screencaster" 2>&1 | Out-Null
+    $releaseExists = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = $previousPreference
+
+    if ($releaseExists) {
         # 같은 버전 릴리스가 이미 있으면 설치 파일만 교체한다.
         & gh release upload $tag $setupPath $portablePath --repo "edgacst/screencaster" --clobber
     }

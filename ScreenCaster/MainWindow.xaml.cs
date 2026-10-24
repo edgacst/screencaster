@@ -69,7 +69,14 @@ namespace ScreenCaster
             // 정보 탭의 버전은 실행 파일 버전(ScreenCaster.csproj의 <Version>)을 그대로 보여 준다.
             Version? appVersion = typeof(MainWindow).Assembly.GetName().Version;
             if (appVersion != null)
-                AppVersionText.Text = $"{appVersion.Major}.{appVersion.Minor}.{appVersion.Build}";
+            {
+                string versionText = $"{appVersion.Major}.{appVersion.Minor}.{appVersion.Build}";
+                AppVersionText.Text = versionText;
+
+                // 창 제목(작업 표시줄)과 상단 제목에 버전을 붙여 어떤 버전인지 바로 알 수 있게 한다.
+                Title = $"ScreenCaster_{versionText}";
+                AppTitleText.Text = $"ScreenCaster_{versionText}";
+            }
             UpdateCaptureHint();
 
             string defaultDir = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
