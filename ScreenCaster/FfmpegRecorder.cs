@@ -225,28 +225,52 @@ namespace ScreenCaster
         /// <summary>
         /// dshow 장치 목록(오디오 또는 비디오)을 공통으로 파싱하는 내부 헬퍼.
         /// </summary>
-        private List<(string DisplayName, string DevicePath)> ListDshowDevices(string tag)
-        {
-            var devices = new List<(string, string)>();
-            var psi = new ProcessStartInfo
-            {
-                FileName = ResolveFfmpegPath(),
-                Arguments = "-list_devices true -f dshow -i dummy",
-                RedirectStandardError = true,
-                RedirectStandardOutput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                StandardErrorEncoding = Encoding.UTF8
-            };
+        private readonly object _deviceListLock = new();
+        private string? _deviceListOutput;
+        private DateTime _deviceListFetchedUtc;
 
-            try
+        /// <summary>
+        /// 오디오·비디오 장치는 ffmpeg 한 번 실행으로 함께 나오므로, 그 결과를 잠깐(3초) 공유한다.
+        /// 앱 시작 시 마이크·웹캠 목록을 동시에 조회해도 ffmpeg는 한 번만 실행된다.
+        /// </summary>
+        private string GetDshowDeviceListOutput()
+        {
+            lock (_deviceListLock)
             {
+                if (_deviceListOutput != null && DateTime.UtcNow - _deviceListFetchedUtc < TimeSpan.FromSeconds(3))
+                    return _deviceListOutput;
+
+                var psi = new ProcessStartInfo
+                {
+                    FileName = ResolveFfmpegPath(),
+                    Arguments = "-hide_banner -list_devices true -f dshow -i dummy",
+                    RedirectStandardError = true,
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    StandardErrorEncoding = Encoding.UTF8
+                };
+
                 using var proc = Process.Start(psi);
-                if (proc == null) return devices;
+                if (proc == null)
+                    return "";
 
                 string output = proc.StandardError.ReadToEnd();
                 proc.WaitForExit(5000);
 
+                _deviceListOutput = output;
+                _deviceListFetchedUtc = DateTime.UtcNow;
+                return output;
+            }
+        }
+
+        private List<(string DisplayName, string DevicePath)> ListDshowDevices(string tag)
+        {
+            var devices = new List<(string, string)>();
+
+            try
+            {
+                string output = GetDshowDeviceListOutput();
                 var lines = output.Split('\n');
                 for (int i = 0; i < lines.Length; i++)
                 {
@@ -651,17 +675,21 @@ namespace ScreenCaster
                 // speechnorm은 미리받기(지연)가 없어 화면 녹화를 기다리게 하지 않는다.
                 // (dynaudnorm은 0.5초 미리받기 때문에 화면이 초당 2~3장으로 끊겼다 - 실측)
                 // 측정: 목소리 -32dB → -13dB, 쉬는 구간 잡음 -75dB → -69dB.
-                micFilter += "speechnorm=e=12:r=0.0001:l=1:p=0.9,";
+                micFilter += "speechnorm=e=12:r=0.0001:l=1:p=0.9";
 
-                // RMS 레벨을 메타데이터로 출력해 UI의 실시간 마이크 미터에 사용한다.
-                micFilter += "astats=metadata=1:reset=20," +
-                    "ametadata=print:key=lavfi.astats.Overall.RMS_level";
+                // 실시간 마이크 미터용 RMS 레벨은 별도 가지에서 4800샘플(48kHz 기준 0.1초)마다 한 번만 계산한다.
+                // 예전처럼 본 경로에서 매 오디오 프레임마다 출력하면 초당 약 47번(로그 약 94줄) 출력되어
+                // 로그 파싱·파일 쓰기·UI 갱신 부담이 컸다(실측: 5초에 235회 → 50회).
+                const string micMeterChain =
+                    "asetnsamples=n=4800:p=0,astats=metadata=1:reset=1," +
+                    "ametadata=print:key=lavfi.astats.Overall.RMS_level,anullsink";
 
                 if (systemAudioLabel != null)
                 {
                     // 말하는 동안에는 음악(PC 소리)을 자동으로 줄이고(덕킹), 말을 멈추면 다시 키운다.
                     // 측정 기준: 목소리 약 -15dB, 말하는 중 음악 약 -32dB, 쉬는 동안 음악 약 -22dB.
-                    audioFilters.Add(micFilter + ",asplit=2[micmix][mickey]");
+                    audioFilters.Add(micFilter + ",asplit=3[micmix][mickey][micmeter]");
+                    audioFilters.Add("[micmeter]" + micMeterChain);
                     string mixInput = systemAudioLabel;
                     if (videoOptions.DuckPcAudioWhileSpeaking)
                     {
@@ -680,7 +708,8 @@ namespace ScreenCaster
                 }
                 else
                 {
-                    audioFilters.Add(micFilter + "[micout]");
+                    audioFilters.Add(micFilter + ",asplit=2[micout][micmeter]");
+                    audioFilters.Add("[micmeter]" + micMeterChain);
                     audioMap = "[micout]";
                 }
             }
@@ -818,13 +847,19 @@ namespace ScreenCaster
             var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
             process.ErrorDataReceived += (_, e) =>
             {
-                if (e.Data != null)
+                if (e.Data == null)
+                    return;
+
+                // 마이크 미터 출력(초당 약 20줄)은 레벨만 읽고 로그 파일·오류 기록에는 남기지 않는다.
+                if (IsMeterLine(e.Data))
                 {
-                    WriteLogLine(e.Data);
-                    RememberErrorLine(e.Data);
                     TryReportMicrophoneLevel(e.Data);
-                    LogReceived?.Invoke(e.Data);
+                    return;
                 }
+
+                WriteLogLine(e.Data);
+                RememberErrorLine(e.Data);
+                LogReceived?.Invoke(e.Data);
             };
             process.Exited += Process_Exited;
 
@@ -873,6 +908,21 @@ namespace ScreenCaster
 
             ActiveVideoEncoder = "CPU x264";
             return $"-c:v libx264 -preset {x264Preset} -crf {crf}";
+        }
+
+        /// <summary>
+        /// 녹화 시작 때 걸리던 준비 작업(GPU 인코더 확인 최대 5초, 웹캠 모드 조회 약 1초)을
+        /// 미리 백그라운드에서 해 둔다. 결과는 캐시되므로 녹화 시작이 바로 진행된다.
+        /// </summary>
+        public void WarmUp(VideoDevice? webcam = null)
+        {
+            try { CanUseNvenc(ResolveFfmpegPath()); } catch { /* 녹화 시작 때 다시 확인 */ }
+
+            if (webcam != null && !string.IsNullOrWhiteSpace(webcam.DevicePath) &&
+                !webcam.DisplayName.Equals("USB2.0 PC CAMERA", StringComparison.OrdinalIgnoreCase))
+            {
+                try { GetVideoModes(webcam); } catch { /* 녹화 시작 때 다시 조회 */ }
+            }
         }
 
         private static bool CanUseNvenc(string ffmpegPath)
@@ -928,10 +978,20 @@ namespace ScreenCaster
             }
         }
 
+        private static readonly Regex MicLevelRegex = new(
+            @"lavfi\.astats\.Overall\.RMS_level=(-?(?:inf|\d+(?:\.\d+)?))",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// <summary>ametadata=print가 내는 줄(레벨 값 줄과 "frame:… pts:…" 머리 줄)인지.</summary>
+        private static bool IsMeterLine(string line) =>
+            line.Contains("Parsed_ametadata_", StringComparison.Ordinal);
+
         private void TryReportMicrophoneLevel(string line)
         {
-            Match match = Regex.Match(line, @"lavfi\.astats\.Overall\.RMS_level=(-?(?:inf|\d+(?:\.\d+)?))",
-                RegexOptions.IgnoreCase);
+            if (!line.Contains("RMS_level=", StringComparison.Ordinal))
+                return;
+
+            Match match = MicLevelRegex.Match(line);
             if (!match.Success)
                 return;
 

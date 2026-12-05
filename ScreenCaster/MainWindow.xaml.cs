@@ -99,6 +99,9 @@ namespace ScreenCaster
             // 시작하고 잠시 뒤 새 버전이 있는지 조용히 확인한다(인터넷이 없으면 아무것도 하지 않음).
             Loaded += async (_, _) =>
             {
+                // GPU 인코더 확인(최대 5초)을 미리 해 두어 첫 녹화 시작 때 창이 멈추지 않게 한다.
+                _ = Task.Run(() => _recorder.WarmUp());
+
                 await Task.Delay(TimeSpan.FromSeconds(3));
                 await CheckForUpdatesAsync(userRequested: false);
             };
@@ -1221,6 +1224,10 @@ namespace ScreenCaster
             bool countdownCancelled = false;
             Exception? startError = null;
 
+            // 카운트다운 동안 녹화 준비(인코더 확인, 웹캠 모드 조회)를 백그라운드에서 끝내 둔다.
+            VideoDevice? warmUpWebcam = webcamOptions?.Device;
+            Task warmUpTask = Task.Run(() => _recorder.WarmUp(warmUpWebcam));
+
             try
             {
                 for (int remaining = Math.Max(0, _settings.CountdownSeconds); remaining >= 1; remaining--)
@@ -1262,7 +1269,12 @@ namespace ScreenCaster
                     CapturePcAudio = _settings.IncludeSystemAudio
                 };
 
-                _recorder.StartRecording(outputPath, audioDevice, systemAudioDevice, region, webcamOptions, videoOptions);
+                await warmUpTask;
+                countdownCts.Token.ThrowIfCancellationRequested();
+
+                // ffmpeg 프로세스 실행 등은 UI 스레드 밖에서 처리해 시작 순간 창이 멈추지 않게 한다.
+                await Task.Run(() =>
+                    _recorder.StartRecording(outputPath, audioDevice, systemAudioDevice, region, webcamOptions, videoOptions));
                 _recordedElapsed = TimeSpan.Zero;
                 _activeRecordingStartedUtc = DateTime.UtcNow;
                 StatusText.ToolTip = $"인코더: {_recorder.ActiveVideoEncoder}";
