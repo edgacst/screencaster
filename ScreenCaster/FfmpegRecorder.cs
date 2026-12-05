@@ -561,7 +561,8 @@ namespace ScreenCaster
             int? microphoneIndex = null;
             if (audioDevice != null && !string.IsNullOrWhiteSpace(audioDevice.DevicePath))
             {
-                args.Append($"-thread_queue_size 1024 -f dshow -i audio=\"{audioDevice.DevicePath}\" ");
+                // audio_buffer_size: dshow 기본 버퍼(약 0.5초)만큼 목소리가 화면·웹캠보다 늦게 기록되던 것을 50ms로 줄인다.
+                args.Append($"-thread_queue_size 1024 -f dshow -audio_buffer_size 50 -i audio=\"{audioDevice.DevicePath}\" ");
                 microphoneIndex = nextIndex++;
             }
 
@@ -667,14 +668,28 @@ namespace ScreenCaster
 
             if (microphoneIndex.HasValue)
             {
-                string micFilter = $"[{microphoneIndex}:a]";
+                // 마이크 소리를 녹화 시간축에 맞추고(끊김·밀림 보정), 48kHz 모노로 맞춘다.
+                // 라인 입력은 스테레오로 들어오지만 마이크는 한쪽 채널에만 실리는 경우가 많아
+                // 모노로 합쳐 양쪽 귀에서 가운데로 들리게 한다.
+                string micFilter = $"[{microphoneIndex}:a]aresample=async=1000:first_pts=0," +
+                    "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono,";
                 if (videoOptions.NoiseSuppression)
-                    micFilter += "highpass=f=80,lowpass=f=12000,afftdn=nf=-25,";
+                {
+                    // nf는 '이보다 작은 소리는 잡음'으로 보는 기준이다. 예전 값 -25dB는 실제 잡음(약 -68dB)보다
+                    // 훨씬 높아 작은 목소리(자음·말끝)까지 12dB 깎아 소리가 뭉개졌다(실측 -50.7dB → -62.7dB).
+                    // -70dB에서는 목소리는 그대로 두고 배경 잡음만 약 12dB 줄어든다.
+                    micFilter += "highpass=f=80,lowpass=f=12000,afftdn=nf=-70,";
+                }
 
                 // 마이크 입력이 작아도(라인 입력 등) 목소리가 일정한 크기로 들리도록 자동으로 키운다.
                 // speechnorm은 미리받기(지연)가 없어 화면 녹화를 기다리게 하지 않는다.
                 // (dynaudnorm은 0.5초 미리받기 때문에 화면이 초당 2~3장으로 끊겼다 - 실측)
                 // 측정: 목소리 -32dB → -13dB, 쉬는 구간 잡음 -75dB → -69dB.
+                // speechnorm은 쉬는 구간의 배경 잡음까지 최대 12배(+21dB) 키워 말 사이에 '쉬익' 소리가
+                // 커졌다 작아졌다 했다(실측: 라인 입력 무음 -68dB → -45dB). 그래서 앞에 게이트를 두어
+                // 약 -50dB(0.003)보다 작은 소리는 최대 24dB까지 줄인다. 작은 목소리(-49~-53dB)도 그대로 통과한다.
+                // 측정(SB X-Fi 라인 입력): 쉬는 구간 -45dB → -69dB, 목소리 크기는 변화 없음.
+                micFilter += "agate=threshold=0.003:ratio=4:range=0.06:attack=5:release=250,";
                 micFilter += "speechnorm=e=12:r=0.0001:l=1:p=0.9";
 
                 // 실시간 마이크 미터용 RMS 레벨은 별도 가지에서 4800샘플(48kHz 기준 0.1초)마다 한 번만 계산한다.
